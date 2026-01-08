@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Register</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<h2>REGISTER</h2>
+
+<input type="text" id="username" placeholder="Username"><br><br>
+<input type="email" id="email" placeholder="Email"><br><br>
+<input type="password" id="password" placeholder="Password"><br><br>
+<input type="text" id="firstName" placeholder="First Name"><br><br>
+<input type="text" id="lastName" placeholder="Last Name"><br><br>
+
+<select id="role">
+  <option value="parent">Parent</option>
+  <option value="educator">Educator</option>
+</select><br><br>
+
+<button id="regBtn">Register</button>
+
+<p id="msg"></p>
+
+<script>
+$("#regBtn").click(function () {
+  $.ajax({
+    url: "http://localhost:5000/api/auth/register",
+    method: "POST",
+    data: {
+      username: $("#username").val(),
+      email: $("#email").val(),
+      password: $("#password").val(),
+      firstName: $("#firstName").val(),
+      lastName: $("#lastName").val(),
+      role: $("#role").val()
+    },
+    success: function (res) {
+      $("#msg").text("Registration successful!");
+      window.location.href = "login.html";
+    },
+    error: function (err) {
+      $("#msg").text("Register failed");
+    }
+  });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Login</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<h2>LOGIN</h2>
+
+<input type="text" id="username" placeholder="Username"><br><br>
+<input type="password" id="password"  placeholder="Password"><br><br>
+<button id="loginBtn">Login</button>
+
+<p id="msg"></p>
+
+<script>
+$("#loginBtn").click(function () {
+  $.ajax({
+    url: "http://localhost:5000/api/auth/login",
+    method: "POST",
+    data: {
+      usernameOrEmail: $("#username").val(),
+      password: $("#password").val()
+    },
+    success: function (res) {
+      localStorage.setItem("token", res.token);
+      $("#msg").text("Login success!");
+      window.location.href = "admin.html";
+    },
+    error: function (err) {
+      $("#msg").text("Login failed");
+    }
+  });
+});
+</script>
+
+</body>
+</html>

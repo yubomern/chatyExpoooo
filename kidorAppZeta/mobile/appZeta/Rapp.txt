@@ -1,0 +1,106 @@
+import React, { useState, useEffect } from "react";
+import { ActivityIndicator } from "react-native";
+import { NavigationContainer } from "@react-navigation/native";
+import { createStackNavigator } from "@react-navigation/stack";
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { createDrawerNavigator } from "@react-navigation/drawer";
+import { Ionicons } from "@expo/vector-icons";
+
+import LoginScreen from "./screens/LoginScreen";
+import RegisterScreen from "./screens/RegisterScreen";
+import ChatScreen from "./screens/ChatScreen";
+import CalendarScreen from "./screens/CalendarScreen";
+import ChildScreen from "./screens/ChildScreen";
+import GamesScreen from "./screens/GamesScreen";
+import ProfileScreen from "./screens/ProfileScreen";
+
+// Auth
+import AsyncStorage from "@react-native-async-storage/async-storage";
+
+const Stack = createStackNavigator();
+const Tabs = createBottomTabNavigator();
+const Drawer = createDrawerNavigator();
+
+const API_BASE = "http://172.27.105.174:5000";
+
+/* ------------------- BOTTOM TABS ------------------- */
+function BottomTabs() {
+  return (
+    <Tabs.Navigator
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ color, size }) => {
+          const icons = {
+            Chat: "chatbubbles",
+            Calendar: "calendar",
+            Child: "happy",
+            Games: "game-controller",
+            Profile: "person-circle",
+          };
+          return <Ionicons name={icons[route.name]} size={size} color={color} />;
+        },
+        headerShown: false,
+        tabBarActiveTintColor: "#4CAF50",
+        tabBarInactiveTintColor: "gray",
+      })}
+    >
+      <Tabs.Screen name="Chat" component={ChatScreen} />
+      <Tabs.Screen name="Calendar" component={CalendarScreen} />
+      <Tabs.Screen name="Child" component={ChildScreen} />
+      <Tabs.Screen name="Games" component={GamesScreen} />
+      <Tabs.Screen name="Profile" component={ProfileScreen} />
+    </Tabs.Navigator>
+  );
+}
+
+/* ------------------- DRAWER SIDEBAR ------------------- */
+function DrawerMenu() {
+  return (
+    <Drawer.Navigator screenOptions={{ headerShown: false }}>
+      <Drawer.Screen name="HomeTabs" component={BottomTabs} />
+    </Drawer.Navigator>
+  );
+}
+
+/* ------------------- MAIN APP ------------------- */
+export default function App() {
+  const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // READ TOKEN FROM STORAGE
+  useEffect(() => {
+    const loadToken = async () => {
+      const savedToken = await AsyncStorage.getItem("jwt");
+      if (savedToken) {
+        setToken(savedToken);
+      }
+      setLoading(false);
+    };
+    loadToken();
+  }, []);
+
+  if (loading) {
+    return <ActivityIndicator size="large" style={{ marginTop: 200 }} />;
+  }
+
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+
+        {/* If token NOT exist → show Login/Register */}
+        {!token ? (
+          <>
+            <Stack.Screen name="Login">
+              {(props) => <LoginScreen {...props} setToken={setToken} />}
+            </Stack.Screen>
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        ) : (
+          /* If token exist → open app */
+          <Stack.Screen name="MainApp">
+            {(props) => <DrawerMenu {...props} token={token} />}
+          </Stack.Screen>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+}
